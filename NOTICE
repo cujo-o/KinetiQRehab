@@ -1,0 +1,10 @@
+  KinetiQRehab
+Copyright 2026 KinetiQRehab Contributors (ATF AI Challenge Team)
+
+This product includes software developed for the African Technology Forum (ATF)
+AI Challenge under the Apache License, Version 2.0.
+
+Third-party components and models used in this project include:
+- Google MediaPipe Pose (Apache License 2.0)
+- FastAPI, React, TypeScript, Tailwind CSS (MIT License)
+- PostgreSQL (PostgreSQL License)
