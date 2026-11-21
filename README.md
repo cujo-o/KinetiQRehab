@@ -6,10 +6,10 @@ KinetiQRehab is a privacy-first web application that helps patients recovering f
 
 ## Core Design Principles
 
-1. **Privacy by Architecture**: MediaPipe Pose runs client-side in the browser via WebAssembly. Raw camera video and frames **never leave the patient's device**—only compact JSON telemetry is transmitted to the backend[cite: 12].
-2. **Real-Time Explainable Feedback**: Joint-angle trigonometry, repetition state tracking, and color-coded skeletal overlays (`Green` = in range, `Yellow` = partial, `Red` = unsafe compensation) execute locally at ~30 FPS[cite: 12].
-3. **Deterministic Safety + LLM Coaching**: Form errors are detected by deterministic kinematic rules[cite: 12]. The LLM translates structured movement deviations into plain-language coaching cues and receives zero video or patient PII[cite: 12].
-4. **Clinician in Control**: Exercise prescriptions, target angle ranges, and pain stop-rules are set by physiotherapists and reviewed on a clinician dashboard[cite: 12].
+1. **Privacy by Architecture**: MediaPipe Pose runs client-side in the browser via WebAssembly. Raw camera video and frames **never leave the patient's device**—only compact JSON telemetry is transmitted to the backend.
+2. **Real-Time Explainable Feedback**: Joint-angle trigonometry, repetition state tracking, and color-coded skeletal overlays (`Green` = in range, `Yellow` = partial, `Red` = unsafe compensation) execute locally at ~30 FPS.
+3. **Deterministic Safety + LLM Coaching**: Form errors are detected by deterministic kinematic rules. The LLM translates structured movement deviations into plain-language coaching cues and receives zero video or patient PII.
+4. **Clinician in Control**: Exercise prescriptions, target angle ranges, and pain stop-rules are set by physiotherapists and reviewed on a clinician dashboard.
 
 ---
 
