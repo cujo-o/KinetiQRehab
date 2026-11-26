@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0.0",
+  "session_id": "s-20261207-0042",
+  "patient_id": "pseudonymous-id-7f3a",
+  "prescription_version": 1,
+  "exercise": "knee_extension",
+  "set": 2,
+  "target_reps": 10,
+  "valid_reps": 8,
+  "target_range_deg": [165, 180],
+  "peak_angle_deg": {
+    "mean": 168.4,
+    "min": 151.0,
+    "max": 176.2
+  },
+  "form_errors": [
+    { "type": "incomplete_range", "count": 3 },
+    { "type": "rushed_rep", "count": 2 },
+    { "type": "hip_tilt_over_15deg", "count": 1 }
+  ],
+  "avg_rep_tempo_s": 2.1,
+  "difficulty_rating": 4,
+  "pain_rating": 2,
+  "recorded_at": "2026-12-07T09:42:15Z"
+}
