@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KinetiQRehab — Camera Test</title>
+  <style>
+    :root {
+      --bg: #f6f7f8;
+      --surface: #ffffff;
+      --border: #e2e5e9;
+      --text: #18181b;
+      --muted: #64748b;
+      --primary: #18181b;
+      --primary-hover: #27272a;
+      --danger: #dc2626;
+      --ok: #16a34a;
+      --warn: #ca8a04;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px 2px;
+    }
+
+    h1 {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin: 0;
+      letter-spacing: -0.01em;
+    }
+
+    .note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin: 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #111315;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    video, canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .stage-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(24, 24, 27, 0.72);
+      color: #fff;
+      font-size: 0.78rem;
+      padding: 4px 9px;
+      border-radius: 6px;
+      backdrop-filter: blur(4px);
+    }
+
+    .row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .row + .row {
+      margin-top: 10px;
+    }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .segmented button {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .segmented button.active {
+      background: var(--surface);
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    input[type="text"], select {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.88rem;
+    }
+
+    input[type="text"] {
+      flex: 1 1 160px;
+      min-width: 0;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 14px;
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--bg);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fef2f2;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #fee2e2;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .metrics {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .metric {
+      background: var(--bg);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    .metric .label {
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .metric .val {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .result-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      margin-top: 8px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: var(--text);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>KinetiQRehab Camera Test</h1>
+      <p class="note">Runs locally on your device. No video is uploaded.</p>
+    </header>
+
+    <div class="stage">
+      <video id="video" playsinline muted></video>
+      <canvas id="canvas"></canvas>
+      <div id="statusBadge" class="stage-badge">Ready</div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div class="segmented" role="group" aria-label="Tracking mode">
+          <button type="button" id="modeLight" class="active" data-mode="light">Light</button>
+          <button type="button" id="modeMedium" data-mode="medium">Medium</button>
+        </div>
+
+        <select id="facingSelect" aria-label="Camera">
+          <option value="user" selected>Front camera</option>
+          <option value="environment">Back camera</option>
+        </select>
+
+        <input
+          type="text"
+          id="deviceInput"
+          placeholder="Your device (e.g. Tecno Camon, HP laptop)"
+        />
+      </div>
+
+      <div class="row">
+        <button id="startBtn" class="btn btn-primary">Start Camera</button>
+        <button id="benchBtn" class="btn" disabled>Run 15s Test</button>
+        <button id="stopBtn" class="btn btn-danger" disabled>Stop</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="metrics">
+        <div class="metric">
+          <div class="label">Speed (FPS)</div>
+          <div class="val" id="fpsVal">--</div>
+        </div>
+        <div class="metric">
+          <div class="label">Frame Time</div>
+          <div class="val" id="msVal">--</div>
+        </div>
+        <div class="metric">
+          <div class="label">Body Points</div>
+          <div class="val" id="lmVal">0 / 33</div>
+        </div>
+        <div class="metric">
+          <div class="label">Right Knee</div>
+          <div class="val" id="angleVal">--°</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row" style="justify-content: space-between;">
+        <span class="note">Stand in frame, tap <strong>Run 15s Test</strong>, then copy and send the result.</span>
+        <button id="copyBtn" class="btn" disabled>Copy Result</button>
+      </div>
+      <div id="reportBox" class="result-box">No test recorded yet.</div>
+    </div>
+  </div>
+
+  <script type="module">
+    import {
+      FilesetResolver,
+      PoseLandmarker,
+      DrawingUtils
+    } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs";
+
+    const MODEL_URLS = {
+      light: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task",
+      medium: "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task"
+    };
+
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const statusBadge = document.getElementById("statusBadge");
+
+    const modeLightBtn = document.getElementById("modeLight");
+    const modeMediumBtn = document.getElementById("modeMedium");
+    const facingSelect = document.getElementById("facingSelect");
+    const deviceInput = document.getElementById("deviceInput");
+
+    const startBtn = document.getElementById("startBtn");
+    const stopBtn = document.getElementById("stopBtn");
+    const benchBtn = document.getElementById("benchBtn");
+    const copyBtn = document.getElementById("copyBtn");
+    const reportBox = document.getElementById("reportBox");
+
+    const fpsVal = document.getElementById("fpsVal");
+    const msVal = document.getElementById("msVal");
+    const lmVal = document.getElementById("lmVal");
+    const angleVal = document.getElementById("angleVal");
+
+    let currentMode = "light";
+    let activeDelegate = "GPU";
+    let visionRuntime = null;
+    let poseLandmarker = null;
+    let stream = null;
+    let rafId = null;
+    let lastVideoTime = -1;
+    let frameTimes = [];
+    let isSwitchingModel = false;
+
+    let isBenchmarking = false;
+    let benchSamples = { fps: [], inferMs: [], vis: [] };
+    let benchEndTime = 0;
+
+    function calcAngleDeg(a, b, c) {
+      const ux = a.x - b.x, uy = a.y - b.y, uz = (a.z || 0) - (b.z || 0);
+      const vx = c.x - b.x, vy = c.y - b.y, vz = (c.z || 0) - (b.z || 0);
+      const dot = ux * vx + uy * vy + uz * vz;
+      const magU = Math.hypot(ux, uy, uz);
+      const magV = Math.hypot(vx, vy, vz);
+      if (magU === 0 || magV === 0) return 0;
+      const cos = Math.min(1, Math.max(-1, dot / (magU * magV)));
+      return (Math.acos(cos) * 180) / Math.PI;
+    }
+
+    async function loadModel(mode) {
+      isSwitchingModel = true;
+      statusBadge.textContent = `Loading ${mode} mode...`;
+
+      if (!visionRuntime) {
+        visionRuntime = await FilesetResolver.forVisionTasks(
+          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm"
+        );
+      }
+
+      if (poseLandmarker) {
+        poseLandmarker.close();
+        poseLandmarker = null;
+      }
+
+      const createWith = (delegate) =>
+        PoseLandmarker.createFromOptions(visionRuntime, {
+          baseOptions: {
+            modelAssetPath: MODEL_URLS[mode],
+            delegate
+          },
+          runningMode: "VIDEO",
+          numPoses: 1,
+          minPoseDetectionConfidence: 0.5,
+          minPosePresenceConfidence: 0.5,
+          minTrackingConfidence: 0.5
+        });
+
+      try {
+        poseLandmarker = await createWith("GPU");
+        activeDelegate = "GPU";
+      } catch {
+        poseLandmarker = await createWith("CPU");
+        activeDelegate = "CPU";
+      }
+
+      isSwitchingModel = false;
+      statusBadge.textContent = stream ? `Running (${mode})` : "Ready";
+    }
+
+    async function setMode(mode) {
+      if (mode === currentMode || isBenchmarking) return;
+      currentMode = mode;
+      modeLightBtn.classList.toggle("active", mode === "light");
+      modeMediumBtn.classList.toggle("active", mode === "medium");
+      if (stream) {
+        benchBtn.disabled = true;
+        await loadModel(mode);
+        frameTimes = [];
+        benchBtn.disabled = false;
+      }
+    }
+
+    function stopAll() {
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null;
+      isBenchmarking = false;
+      if (stream) {
+        stream.getTracks().forEach((t) => t.stop());
+        stream = null;
+      }
+      video.srcObject = null;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      startBtn.disabled = false;
+      stopBtn.disabled = true;
+      benchBtn.disabled = true;
+      statusBadge.textContent = "Camera off";
+    }
+
+    function finishBenchmark() {
+      isBenchmarking = false;
+      benchBtn.disabled = false;
+
+      const fpsArr = [...benchSamples.fps].sort((a, b) => a - b);
+      const avg = (arr) => arr.reduce((s, v) => s + v, 0) / (arr.length || 1);
+      const avgFps = avg(fpsArr).toFixed(1);
+      const p10Fps = (fpsArr[Math.floor(fpsArr.length * 0.1)] || 0).toFixed(1);
+      const minFps = (fpsArr[0] || 0).toFixed(1);
+      const avgMs = avg(benchSamples.inferMs).toFixed(1);
+      const avgVis = (avg(benchSamples.vis) * 100).toFixed(0);
+
+      const device = (deviceInput.value.trim() || "Unknown Device").replace(/\|/g, "/");
+      const res = `${video.videoWidth}x${video.videoHeight}`;
+      const ua = navigator.userAgent.replace(/\|/g, "/").slice(0, 65);
+
+      reportBox.textContent =
+        `| ${device} | ${currentMode} (${activeDelegate}) | ${res} | ${avgFps} | ${p10Fps} | ${minFps} | ${avgMs} ms | ${avgVis}% | \`${ua}...\` |`;
+
+      copyBtn.disabled = false;
+      statusBadge.textContent = `Test done (${avgFps} FPS avg)`;
+    }
+
+    function loop() {
+      if (!stream) return;
+      const now = performance.now();
+
+      if (!isSwitchingModel && poseLandmarker && video.currentTime !== lastVideoTime && video.readyState >= 2) {
+        lastVideoTime = video.currentTime;
+        const t0 = performance.now();
+        const result = poseLandmarker.detectForVideo(video, t0);
+        const inferMs = performance.now() - t0;
+
+        frameTimes.push(now);
+        while (frameTimes.length && now - frameTimes[0] > 1000) frameTimes.shift();
+        const liveFps = frameTimes.length;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const drawingUtils = new DrawingUtils(ctx);
+
+        let lmCount = 0;
+        let kneeAngle = 0;
+        let avgVis = 0;
+
+        if (result.landmarks && result.landmarks.length > 0) {
+          const lm = result.landmarks[0];
+          lmCount = lm.length;
+          avgVis = lm.reduce((s, p) => s + (p.visibility ?? 0), 0) / lmCount;
+          kneeAngle = calcAngleDeg(lm[24], lm[26], lm[28]);
+
+          const color = kneeAngle >= 165 ? "#16a34a" : kneeAngle >= 140 ? "#ca8a04" : "#dc2626";
+          drawingUtils.drawConnectors(lm, PoseLandmarker.POSE_CONNECTIONS, { color, lineWidth: 3 });
+          drawingUtils.drawLandmarks(lm, { color: "#ffffff", radius: 2.5 });
+        }
+
+        fpsVal.textContent = liveFps;
+        msVal.textContent = `${inferMs.toFixed(0)} ms`;
+        lmVal.textContent = `${lmCount} / 33`;
+        angleVal.textContent = lmCount ? `${kneeAngle.toFixed(0)}°` : "--°";
+
+        if (isBenchmarking) {
+          benchSamples.fps.push(liveFps);
+          benchSamples.inferMs.push(inferMs);
+          benchSamples.vis.push(avgVis);
+          const rem = Math.max(0, (benchEndTime - now) / 1000).toFixed(0);
+          statusBadge.textContent = `Testing (${currentMode})... ${rem}s`;
+          if (now >= benchEndTime) finishBenchmark();
+        }
+      }
+
+      rafId = requestAnimationFrame(loop);
+    }
+
+    async function startCamera() {
+      try {
+        startBtn.disabled = true;
+        await loadModel(currentMode);
+
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: facingSelect.value, width: { ideal: 640 }, height: { ideal: 480 } },
+          audio: false
+        });
+
+        video.srcObject = stream;
+        await video.play();
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+
+        frameTimes = [];
+        lastVideoTime = -1;
+        stopBtn.disabled = false;
+        benchBtn.disabled = false;
+        statusBadge.textContent = `Running (${currentMode})`;
+        loop();
+      } catch (err) {
+        statusBadge.textContent = `Camera error: ${err.message}`;
+        stopAll();
+      }
+    }
+
+    modeLightBtn.addEventListener("click", () => setMode("light"));
+    modeMediumBtn.addEventListener("click", () => setMode("medium"));
+
+    facingSelect.addEventListener("change", () => {
+      if (stream && !isBenchmarking) {
+        stopAll();
+        startCamera();
+      }
+    });
+
+    startBtn.addEventListener("click", startCamera);
+
+    benchBtn.addEventListener("click", () => {
+      benchSamples = { fps: [], inferMs: [], vis: [] };
+      isBenchmarking = true;
+      benchEndTime = performance.now() + 15000;
+      benchBtn.disabled = true;
+    });
+
+    stopBtn.addEventListener("click", stopAll);
+    window.addEventListener("beforeunload", stopAll);
+
+    copyBtn.addEventListener("click", async () => {
+      await navigator.clipboard.writeText(reportBox.textContent);
+      copyBtn.textContent = "Copied";
+      setTimeout(() => { copyBtn.textContent = "Copy Result"; }, 1500);
+    });
+  </script>
+</body>
+</html>

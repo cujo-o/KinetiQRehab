@@ -1,0 +1,92 @@
+# ==========================================
+# SECRETS & ENVIRONMENT VARIABLES (CRITICAL)
+# ==========================================
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*secret*
+*credentials*
+
+# ==========================================
+# PRIVACY GUARD: NEVER COMMIT RAW VIDEO/MEDIA
+# ==========================================
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+*.flv
+*.wmv
+*.m4v
+evaluation_videos/
+patient_data/
+raw_captures/
+
+# ==========================================
+# NODE / REACT / TYPESCRIPT (frontend/)
+# ==========================================
+node_modules/
+dist/
+build/
+.vite/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# ==========================================
+# PYTHON / FASTAPI / ML (backend/ & ml/)
+# ==========================================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+.venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+*.egg-info/
+dist/
+build/
+
+# Large model weights (download via script or CDN, do not bloat git)
+*.pt
+*.pth
+*.onnx
+*.h5
+*.tflite
+*.task
+
+# Jupyter Notebooks
+.ipynb_checkpoints/
+
+# ==========================================
+# DATABASES & LOCAL STORAGE
+# ==========================================
+*.sqlite
+*.sqlite3
+*.db
+postgres_data/
+
+# ==========================================
+# IDE & OS FILES
+# ==========================================
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
