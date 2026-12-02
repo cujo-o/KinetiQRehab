@@ -32,7 +32,6 @@ export default function SessionHistoryPage() {
         <p className="text-sm text-[var(--color-text)]">All your completed exercise sessions.</p>
       </div>
 
-      {/* Filter */}
       <div className="flex gap-1.5 flex-wrap" role="group" aria-label="Filter by exercise">
         <button
           onClick={() => setFilter("all")}
@@ -64,7 +63,6 @@ export default function SessionHistoryPage() {
         <div className="flex flex-col gap-2.5">
           {visible.map(s => (
             <div key={s.id} className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl px-4 py-3.5 flex items-center gap-4 flex-wrap">
-              {/* Score ring */}
               <div className="relative w-12 h-12 shrink-0">
                 <svg viewBox="0 0 48 48" className="w-12 h-12" aria-hidden="true">
                   <circle cx="24" cy="24" r="20" fill="none" stroke="var(--color-border)" strokeWidth="4" />

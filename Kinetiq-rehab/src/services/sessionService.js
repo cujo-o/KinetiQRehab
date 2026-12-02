@@ -10,7 +10,6 @@ function persist(sessions) {
 }
 
 export const sessionService = {
-  /** Save a completed session result and return it with a generated id. */
   saveSession(result) {
     const sessions = load();
     const record = {
@@ -23,17 +22,14 @@ export const sessionService = {
     return record;
   },
 
-  /** All sessions, newest first. */
   getSessions() {
     return load();
   },
 
-  /** Sessions for a specific exercise id. */
   getSessionsByExercise(exerciseId) {
     return load().filter(s => s.exerciseId === exerciseId);
   },
 
-  /** Weekly score data for the progress chart (last 7 days). */
   getWeeklyProgress() {
     const sessions = load();
     const days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];

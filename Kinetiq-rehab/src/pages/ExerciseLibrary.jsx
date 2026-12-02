@@ -56,7 +56,6 @@ export default function ExerciseLibrary() {
               to={`/exercises/${ex.id}`}
               className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl overflow-hidden no-underline flex flex-col hover:shadow-md hover:border-[var(--color-accent-border)] transition-all"
             >
-              {/* Image placeholder */}
               <div className="h-36 bg-[var(--color-accent-bg)] grid place-items-center">
                 <span className="text-xs font-bold uppercase tracking-widest text-[var(--color-accent)] bg-[var(--color-surface)] px-3 py-1 rounded-full border border-[var(--color-accent-border)]">
                   {ex.targetJoint}

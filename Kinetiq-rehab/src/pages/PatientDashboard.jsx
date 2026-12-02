@@ -1,18 +1,31 @@
+import { useState, useEffect } from "react";
 import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from "recharts";
 import { useAuth } from "../context/AuthContext";
 import ExerciseCard from "../components/patient/ExerciseCard";
 import ProgressCard from "../components/patient/ProgressCard";
 import SessionHistory from "../components/patient/SessionHistory";
-import { MOCK_EXERCISES, MOCK_SESSIONS, MOCK_WEEKLY_PROGRESS, MOCK_APPOINTMENTS } from "../data/mockData";
+import { sessionService } from "../services/sessionService";
+import { MOCK_EXERCISES, MOCK_APPOINTMENTS } from "../data/mockData";
 
 export default function PatientDashboard() {
   const { user } = useAuth();
+  const [sessions, setSessions] = useState([]);
+  const [weekly, setWeekly] = useState([]);
+
+  useEffect(() => {
+    setSessions(sessionService.getSessions());
+    setWeekly(sessionService.getWeeklyProgress());
+  }, []);
+
   const todayExercises = MOCK_EXERCISES.filter(e => e.dueToday);
-  const avgScore = Math.round(MOCK_SESSIONS.reduce((s, v) => s + v.score, 0) / MOCK_SESSIONS.length);
+  const avgScore = sessions.length
+    ? Math.round(sessions.reduce((s, v) => s + v.score, 0) / sessions.length)
+    : null;
+  const sessionsThisWeek = weekly.reduce((n, d) => n + d.count, 0);
+  const streak = weekly.filter(d => d.count > 0).length;
 
   return (
     <div className="flex flex-col gap-6 max-w-4xl">
-      {/* Welcome */}
       <div>
         <h1 className="text-2xl font-bold text-[var(--color-text-h)] tracking-tight mb-1">
           Good morning, {user?.name?.split(" ")[0]} 👋
@@ -22,15 +35,13 @@ export default function PatientDashboard() {
         </p>
       </div>
 
-      {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <ProgressCard label="Sessions this week" value="5" sub="Target: 6" />
-        <ProgressCard label="Avg form score" value={`${avgScore}%`} sub="Last 5 sessions" accent />
-        <ProgressCard label="Current streak" value="5 days" sub="Keep it up!" />
+        <ProgressCard label="Sessions this week" value={sessionsThisWeek} sub="Target: 6" />
+        <ProgressCard label="Avg form score" value={avgScore !== null ? `${avgScore}%` : "—"} sub="All sessions" accent />
+        <ProgressCard label="Active days (7d)" value={streak} sub="Keep it up!" />
         <ProgressCard label="Exercises assigned" value={MOCK_EXERCISES.length} sub="By Dr. Fatima Nkosi" />
       </div>
 
-      {/* Today's exercises */}
       <section className="flex flex-col gap-3">
         <h2 className="text-base font-semibold text-[var(--color-text-h)]">Today's exercises</h2>
         <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-3">
@@ -38,12 +49,11 @@ export default function PatientDashboard() {
         </div>
       </section>
 
-      {/* Weekly chart */}
       <section className="flex flex-col gap-3">
         <h2 className="text-base font-semibold text-[var(--color-text-h)]">Weekly progress</h2>
         <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-4">
           <ResponsiveContainer width="100%" height={180}>
-            <AreaChart data={MOCK_WEEKLY_PROGRESS} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
+            <AreaChart data={weekly} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
               <defs>
                 <linearGradient id="scoreGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="5%" stopColor="var(--color-accent)" stopOpacity={0.25} />
@@ -59,7 +69,6 @@ export default function PatientDashboard() {
         </div>
       </section>
 
-      {/* Appointments + sessions */}
       <div className="grid grid-cols-1 md:grid-cols-[1fr_2fr] gap-6">
         <section className="flex flex-col gap-3">
           <h2 className="text-base font-semibold text-[var(--color-text-h)]">Upcoming appointments</h2>
@@ -84,7 +93,7 @@ export default function PatientDashboard() {
         <section className="flex flex-col gap-3">
           <h2 className="text-base font-semibold text-[var(--color-text-h)]">Recent sessions</h2>
           <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl">
-            <SessionHistory sessions={MOCK_SESSIONS.slice(0, 4)} />
+            <SessionHistory sessions={sessions.slice(0, 4)} />
           </div>
         </section>
       </div>

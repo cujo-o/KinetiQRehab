@@ -28,7 +28,6 @@ export default function SessionSummary() {
 
   return (
     <div className="flex flex-col gap-5 max-w-xl">
-      {/* Status banner */}
       <div className={`flex items-center gap-2 px-3.5 py-2.5 border rounded-xl text-sm font-semibold ${status.cls}`}>
         <span className={`w-2 h-2 rounded-full shrink-0 ${status.dot}`} />
         {status.label}
@@ -39,9 +38,7 @@ export default function SessionSummary() {
         <p className="text-sm text-[var(--color-text)]">Session summary</p>
       </div>
 
-      {/* Score + stats */}
       <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-5 flex items-center gap-6 flex-wrap">
-        {/* SVG ring */}
         <div className="relative w-20 h-20 shrink-0">
           <svg viewBox="0 0 80 80" className="w-20 h-20" aria-hidden="true">
             <circle cx="40" cy="40" r="34" fill="none" stroke="var(--color-border)" strokeWidth="7" />
@@ -76,7 +73,6 @@ export default function SessionSummary() {
         </div>
       </div>
 
-      {/* Completion bar */}
       <div className="flex flex-col gap-1.5">
         <div className="h-2 bg-[var(--color-border)] rounded-full overflow-hidden">
           <div className="h-full bg-[var(--color-accent)] rounded-full transition-all duration-500" style={{ width: `${completionPct}%` }} />
@@ -84,7 +80,6 @@ export default function SessionSummary() {
         <p className="text-xs text-[var(--color-text)]">{completionPct}% of prescribed session completed</p>
       </div>
 
-      {/* Feedback */}
       <section className="flex flex-col gap-2.5">
         <h2 className="text-sm font-semibold text-[var(--color-text-h)]">Movement feedback</h2>
         {result.feedbackItems.map((item, i) => {
@@ -100,7 +95,6 @@ export default function SessionSummary() {
         })}
       </section>
 
-      {/* Actions */}
       <div className="flex gap-2.5 flex-wrap pt-1">
         <button
           onClick={() => navigate(`/exercises/${result.exerciseId}`)}

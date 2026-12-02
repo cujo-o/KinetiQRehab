@@ -19,12 +19,13 @@ export default function ExerciseSession() {
   const [started, setStarted] = useState(false);
   const [paused, setPaused] = useState(false);
 
-  const { videoRef, ready, error: camError, start: startCam, stop: stopCam } = useCamera();
-  const { landmarks, loaded: modelLoaded } = usePoseDetection(videoRef, canvasRef, started && !paused);
+  const { videoRef, error: camError, start: startCam, stop: stopCam } = useCamera();
+  const { landmarks, loaded: modelLoaded } = usePoseDetection(
+    videoRef, canvasRef, started && !paused, exercise
+  );
   const { reps, currentSet, elapsed, currentAngle, liveFeedback, endSession } =
     useExerciseSession(exercise, landmarks, started && !paused);
 
-  // Start camera when user clicks "Begin"
   async function handleBegin() {
     await startCam("user");
     setStarted(true);
@@ -36,14 +37,14 @@ export default function ExerciseSession() {
     navigate("/session-summary", { state: { result } });
   }
 
-  // Auto-end when all sets done
+  // Auto-end only once all reps are genuinely done
   useEffect(() => {
-    if (!started) return;
-    const totalReps = exercise.targetSets ?? exercise.sets * exercise.reps;
-    if (reps >= (exercise.sets * exercise.reps)) {
+    if (!started || !exercise) return;
+    const totalReps = exercise.sets * exercise.reps;
+    if (reps > 0 && reps >= totalReps) {
       handleEnd("completed");
     }
-  }, [reps, started]);
+  }, [reps]);
 
   if (!exercise) return (
     <div className="max-w-xl">
@@ -59,7 +60,9 @@ export default function ExerciseSession() {
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-[var(--color-text-h)] tracking-tight">{exercise.name}</h1>
-          <p className="text-xs text-[var(--color-text)]">{exercise.sets} sets · {exercise.reps} reps · {exercise.targetAngleMin}–{exercise.targetAngleMax}°</p>
+          <p className="text-xs text-[var(--color-text)]">
+            {exercise.sets} sets · {exercise.reps} reps · {exercise.targetAngleMin}–{exercise.targetAngleMax}°
+          </p>
         </div>
         {started && (
           <span className="flex items-center gap-1.5 text-xs font-medium text-green-600 bg-green-50 border border-green-200 px-2.5 py-1 rounded-full">
@@ -69,11 +72,10 @@ export default function ExerciseSession() {
         )}
       </div>
 
-      {/* Camera */}
+      {/* Camera stage */}
       <div className="relative">
         <CameraView videoRef={videoRef} canvasRef={canvasRef} />
 
-        {/* Pre-start overlay */}
         {!started && (
           <div className="absolute inset-0 bg-zinc-900/80 rounded-2xl flex flex-col items-center justify-center gap-4 px-6 text-center">
             {camError ? (
@@ -94,14 +96,12 @@ export default function ExerciseSession() {
           </div>
         )}
 
-        {/* Model loading indicator */}
         {started && !modelLoaded && (
           <div className="absolute top-3 left-3 bg-zinc-900/70 text-white text-xs px-2.5 py-1 rounded-lg backdrop-blur-sm">
             Loading pose model…
           </div>
         )}
 
-        {/* Paused overlay */}
         {started && paused && (
           <div className="absolute inset-0 bg-zinc-900/60 rounded-2xl flex items-center justify-center">
             <span className="text-white text-lg font-semibold">Paused</span>
@@ -141,14 +141,16 @@ export default function ExerciseSession() {
         </>
       )}
 
-      {/* Instructions reminder */}
+      {/* Instructions reminder shown before session starts */}
       {!started && (
         <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-4">
           <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text)] mb-2">Quick reminder</p>
           <ol className="list-none p-0 m-0 flex flex-col gap-1.5">
             {exercise.instructions.slice(0, 3).map((step, i) => (
               <li key={i} className="flex gap-2.5 text-sm text-[var(--color-text-h)] leading-relaxed">
-                <span className="w-5 h-5 rounded-full bg-[var(--color-accent-bg)] text-[var(--color-accent)] text-xs font-bold grid place-items-center shrink-0 mt-0.5">{i + 1}</span>
+                <span className="w-5 h-5 rounded-full bg-[var(--color-accent-bg)] text-[var(--color-accent)] text-xs font-bold grid place-items-center shrink-0 mt-0.5">
+                  {i + 1}
+                </span>
                 {step}
               </li>
             ))}

@@ -3,14 +3,14 @@ function fmtTime(secs) {
 }
 
 export default function RepCounter({ reps, currentSet, targetReps, targetSets, elapsed }) {
-  const setReps = reps % targetReps || (reps > 0 && reps % targetReps === 0 ? targetReps : 0);
-  const displayReps = reps % targetReps === 0 && reps > 0 ? targetReps : reps % targetReps;
+  const repsInSet = reps % targetReps === 0 && reps > 0 ? targetReps : reps % targetReps;
+  const displaySet = Math.min(currentSet, targetSets);
 
   return (
     <div className="grid grid-cols-3 gap-2">
       {[
-        ["Reps", `${displayReps} / ${targetReps}`],
-        ["Set",  `${Math.min(currentSet, targetSets)} / ${targetSets}`],
+        ["Reps", `${repsInSet} / ${targetReps}`],
+        ["Set",  `${displaySet} / ${targetSets}`],
         ["Time", fmtTime(elapsed)],
       ].map(([label, val]) => (
         <div key={label} className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl px-3 py-2.5 flex flex-col items-center gap-0.5">

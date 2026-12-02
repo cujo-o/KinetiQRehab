@@ -30,7 +30,6 @@ export default function Login() {
   return (
     <div className="min-h-screen grid place-items-center bg-[var(--color-bg)] px-4 py-6">
       <div className="w-full max-w-sm bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl p-8">
-        {/* Brand */}
         <div className="flex items-center gap-2 mb-6">
           <span className="w-9 h-9 rounded-xl bg-[var(--color-accent)] text-white text-sm font-bold grid place-items-center">KQ</span>
           <span className="text-base font-semibold text-[var(--color-text-h)]">KinetiQRehab</span>

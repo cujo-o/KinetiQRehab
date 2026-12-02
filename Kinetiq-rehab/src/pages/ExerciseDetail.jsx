@@ -1,5 +1,5 @@
 import { useParams, useNavigate, Link } from "react-router-dom";
-import { MOCK_EXERCISES, MOCK_SESSION_RESULT } from "../data/mockData";
+import { MOCK_EXERCISES } from "../data/mockData";
 
 export default function ExerciseDetail() {
   const { id } = useParams();
@@ -14,10 +14,6 @@ export default function ExerciseDetail() {
     </div>
   );
 
-  function handleStart() {
-    navigate(`/session/${exercise.id}`);
-  }
-
   const rangeLeft = (exercise.targetAngleMin / 180) * 100;
   const rangeWidth = ((exercise.targetAngleMax - exercise.targetAngleMin) / 180) * 100;
 
@@ -27,7 +23,6 @@ export default function ExerciseDetail() {
         ← Back to library
       </Link>
 
-      {/* Hero card */}
       <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-2xl overflow-hidden grid md:grid-cols-[260px_1fr]">
         <div className="bg-[var(--color-accent-bg)] min-h-[200px] grid place-items-center">
           <span className="text-xs font-bold uppercase tracking-widest text-[var(--color-accent)] bg-[var(--color-surface)] px-3 py-1.5 rounded-full border border-[var(--color-accent-border)]">
@@ -57,7 +52,6 @@ export default function ExerciseDetail() {
         </div>
       </div>
 
-      {/* Instructions + tips */}
       <div className="grid md:grid-cols-2 gap-5">
         <section className="flex flex-col gap-3">
           <h2 className="text-sm font-semibold text-[var(--color-text-h)]">Step-by-step instructions</h2>
@@ -83,7 +77,6 @@ export default function ExerciseDetail() {
             ))}
           </ul>
 
-          {/* Range bar */}
           <div className="bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl p-3.5 mt-1 flex flex-col gap-2">
             <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text)] m-0">Prescribed movement range</p>
             <div className="h-2 bg-[var(--color-border)] rounded-full relative overflow-hidden">
@@ -101,14 +94,13 @@ export default function ExerciseDetail() {
         </section>
       </div>
 
-      {/* Start bar */}
       <div className="flex items-center justify-between gap-4 bg-[var(--color-surface)] border border-[var(--color-accent-border)] rounded-xl px-5 py-4 flex-wrap">
         <div>
           <p className="text-base font-semibold text-[var(--color-text-h)] mb-0.5">Ready to begin?</p>
           <p className="text-sm text-[var(--color-text)]">Make sure your camera can see your full body before starting.</p>
         </div>
         <button
-          onClick={handleStart}
+          onClick={() => navigate(`/session/${exercise.id}`)}
           className="px-6 py-2.5 bg-[var(--color-accent)] text-white rounded-xl text-sm font-semibold cursor-pointer hover:opacity-90 transition-opacity border-0 whitespace-nowrap"
         >
           Start exercise session

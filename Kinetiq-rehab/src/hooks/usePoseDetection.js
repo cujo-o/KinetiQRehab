@@ -4,6 +4,13 @@ const WASM_URL = "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/w
 const MODEL_URL =
   "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
 
+const JOINT_LANDMARKS = {
+  Knee:     [24, 26, 28],
+  Hip:      [12, 24, 26],
+  Shoulder: [14, 12, 24],
+  Ankle:    [26, 28, 32],
+};
+
 export function calcAngle(a, b, c) {
   const ux = a.x - b.x, uy = a.y - b.y, uz = (a.z ?? 0) - (b.z ?? 0);
   const vx = c.x - b.x, vy = c.y - b.y, vz = (c.z ?? 0) - (b.z ?? 0);
@@ -13,15 +20,18 @@ export function calcAngle(a, b, c) {
   return (Math.acos(Math.min(1, Math.max(-1, dot / mag))) * 180) / Math.PI;
 }
 
-export default function usePoseDetection(videoRef, canvasRef, active) {
+export default function usePoseDetection(videoRef, canvasRef, active, exercise) {
   const landmarkerRef = useRef(null);
   const rafRef = useRef(null);
   const lastTimeRef = useRef(-1);
+  const exerciseRef = useRef(exercise);
   const [landmarks, setLandmarks] = useState(null);
   const [inferMs, setInferMs] = useState(0);
   const [loaded, setLoaded] = useState(false);
 
-  // Load model once
+  // Keep exerciseRef current without restarting the loop
+  useEffect(() => { exerciseRef.current = exercise; }, [exercise]);
+
   useEffect(() => {
     let cancelled = false;
     (async () => {
@@ -43,15 +53,11 @@ export default function usePoseDetection(videoRef, canvasRef, active) {
           numPoses: 1,
         })
       );
-      if (!cancelled) {
-        landmarkerRef.current = lm;
-        setLoaded(true);
-      }
+      if (!cancelled) { landmarkerRef.current = lm; setLoaded(true); }
     })();
     return () => { cancelled = true; };
   }, []);
 
-  // Draw skeleton helper — imported lazily alongside the model
   const drawRef = useRef(null);
 
   const loop = useCallback(() => {
@@ -80,9 +86,20 @@ export default function usePoseDetection(videoRef, canvasRef, active) {
       if (pts && drawRef.current) {
         const { DrawingUtils, PoseLandmarker } = drawRef.current;
         const du = new DrawingUtils(ctx);
-        // Colour connectors by right-knee angle (lm 24-26-28)
-        const kneeAngle = calcAngle(pts[24], pts[26], pts[28]);
-        const color = kneeAngle >= 165 ? "#16a34a" : kneeAngle >= 120 ? "#ca8a04" : "#dc2626";
+
+        // Colour by the active exercise's target joint and range
+        const ex = exerciseRef.current;
+        let color = "#aa3bff";
+        if (ex) {
+          const [ai, bi, ci] = JOINT_LANDMARKS[ex.targetJoint] ?? JOINT_LANDMARKS.Knee;
+          if (pts[ai] && pts[bi] && pts[ci]) {
+            const angle = calcAngle(pts[ai], pts[bi], pts[ci]);
+            color = angle >= ex.targetAngleMax ? "#16a34a"
+              : angle >= ex.targetAngleMin ? "#ca8a04"
+              : "#dc2626";
+          }
+        }
+
         du.drawConnectors(pts, PoseLandmarker.POSE_CONNECTIONS, { color, lineWidth: 2.5 });
         du.drawLandmarks(pts, { color: "#ffffff", radius: 2 });
       }
@@ -91,18 +108,14 @@ export default function usePoseDetection(videoRef, canvasRef, active) {
     rafRef.current = requestAnimationFrame(loop);
   }, [videoRef, canvasRef]);
 
-  // Start/stop loop based on `active`
   useEffect(() => {
     if (!active || !loaded) return;
-    // Lazy-load DrawingUtils once
     if (!drawRef.current) {
       import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs")
         .then(mod => { drawRef.current = mod; });
     }
     rafRef.current = requestAnimationFrame(loop);
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
+    return () => { if (rafRef.current) cancelAnimationFrame(rafRef.current); };
   }, [active, loaded, loop]);
 
   return { landmarks, inferMs, loaded };

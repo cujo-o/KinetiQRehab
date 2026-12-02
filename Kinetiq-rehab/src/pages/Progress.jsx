@@ -28,7 +28,6 @@ export default function Progress() {
     : 0;
   const streak = weekly.filter(d => d.count > 0).length;
 
-  // Per-exercise summary
   const exerciseSummary = MOCK_EXERCISES.map(ex => {
     const exSessions = sessions.filter(s => s.exerciseId === ex.id);
     const avg = exSessions.length

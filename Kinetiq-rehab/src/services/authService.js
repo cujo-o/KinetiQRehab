@@ -1,6 +1,5 @@
 const STORAGE_KEY = "kq_user";
 
-// Mock users — replace with real API calls once backend is ready
 const MOCK_USERS = [
   { id: "p1", name: "Amara Osei", email: "amara@example.com", password: "patient123", role: "patient", avatar: null },
   { id: "c1", name: "Dr. Fatima Nkosi", email: "fatima@example.com", password: "clinician123", role: "clinician", avatar: null },

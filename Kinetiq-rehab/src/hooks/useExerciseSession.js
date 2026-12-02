@@ -2,38 +2,39 @@ import { useRef, useState, useEffect, useCallback } from "react";
 import { calcAngle } from "./usePoseDetection";
 import { sessionService } from "../services/sessionService";
 
-// MediaPipe landmark indices
 const JOINT_LANDMARKS = {
-  Knee:     [24, 26, 28], // hip, knee, ankle
-  Hip:      [12, 24, 26], // shoulder, hip, knee
-  Shoulder: [14, 12, 24], // elbow, shoulder, hip
-  Ankle:    [26, 28, 32], // knee, ankle, foot
+  Knee:     [24, 26, 28],
+  Hip:      [12, 24, 26],
+  Shoulder: [14, 12, 24],
+  Ankle:    [26, 28, 32],
 };
 
-// Rep state machine: DOWN → UP → counted
 const PHASE = { IDLE: "idle", DOWN: "down", UP: "up" };
 
 export default function useExerciseSession(exercise, landmarks, active) {
   const [reps, setReps] = useState(0);
   const [currentSet, setCurrentSet] = useState(1);
   const [elapsed, setElapsed] = useState(0);
-  const [phase, setPhase] = useState(PHASE.IDLE);
-  const [currentAngle, setCurrentAngle] = useState(null);
   const [liveFeedback, setLiveFeedback] = useState("");
+
+  const angleRef = useRef(null);
 
   const repsRef = useRef(0);
   const setRef = useRef(1);
   const phaseRef = useRef(PHASE.IDLE);
-  const telemetryRef = useRef([]); // array of { t, angle, phase }
+  const telemetryRef = useRef([]);
+  const elapsedRef = useRef(0);   // always-current elapsed for endSession
   const startTimeRef = useRef(null);
   const timerRef = useRef(null);
 
-  // Elapsed timer
+  // Elapsed timer — keep elapsedRef in sync so endSession always has the real value
   useEffect(() => {
     if (!active) return;
     startTimeRef.current = Date.now();
     timerRef.current = setInterval(() => {
-      setElapsed(Math.floor((Date.now() - startTimeRef.current) / 1000));
+      const secs = Math.floor((Date.now() - startTimeRef.current) / 1000);
+      elapsedRef.current = secs;
+      setElapsed(secs);
     }, 1000);
     return () => clearInterval(timerRef.current);
   }, [active]);
@@ -47,39 +48,29 @@ export default function useExerciseSession(exercise, landmarks, active) {
     if (!landmarks[ai] || !landmarks[bi] || !landmarks[ci]) return;
 
     const angle = Math.round(calcAngle(landmarks[ai], landmarks[bi], landmarks[ci]));
-    setCurrentAngle(angle);
+    angleRef.current = angle;
 
     const { targetAngleMin, targetAngleMax } = exercise;
     const midpoint = (targetAngleMin + targetAngleMax) / 2;
     const inRange = angle >= targetAngleMin && angle <= targetAngleMax;
     const atBottom = angle < midpoint - 10;
 
-    // Record telemetry frame
-    telemetryRef.current.push({
-      t: elapsed,
-      angle,
-      phase: phaseRef.current,
-    });
+    telemetryRef.current.push({ t: elapsedRef.current, angle, phase: phaseRef.current });
 
-    // State machine
     if (phaseRef.current === PHASE.IDLE || phaseRef.current === PHASE.UP) {
       if (atBottom) {
         phaseRef.current = PHASE.DOWN;
-        setPhase(PHASE.DOWN);
         setLiveFeedback("Good — now extend.");
       }
     } else if (phaseRef.current === PHASE.DOWN) {
       if (inRange) {
         phaseRef.current = PHASE.UP;
-        setPhase(PHASE.UP);
         repsRef.current += 1;
         setReps(repsRef.current);
 
-        // Advance set
         if (repsRef.current % exercise.reps === 0) {
-          const nextSet = setRef.current + 1;
-          setRef.current = nextSet;
-          setCurrentSet(nextSet);
+          setRef.current += 1;
+          setCurrentSet(setRef.current);
           setLiveFeedback(`Set ${setRef.current - 1} complete. Rest, then continue.`);
         } else {
           setLiveFeedback(exercise.feedbackTemplates.good);
@@ -88,17 +79,16 @@ export default function useExerciseSession(exercise, landmarks, active) {
         setLiveFeedback(exercise.feedbackTemplates.partial);
       }
     }
-  }, [landmarks, active, exercise, elapsed]);
+  }, [landmarks, active, exercise]);
 
   const endSession = useCallback((status = "completed") => {
     clearInterval(timerRef.current);
-    const totalTarget = exercise.targetSets * exercise.reps;
+    const totalTarget = exercise.sets * exercise.reps;
     const completedReps = repsRef.current;
     const completedSets = Math.floor(completedReps / exercise.reps);
     const incompleteReps = Math.max(0, totalTarget - completedReps);
-
-    // Score: % of reps in range, penalised by incomplete
-    const score = Math.round(Math.min(100, (completedReps / totalTarget) * 100));
+    const score = Math.round(Math.min(100, (completedReps / Math.max(totalTarget, 1)) * 100));
+    const dur = elapsedRef.current;
 
     const feedbackItems = [];
     if (completedReps >= totalTarget) {
@@ -109,27 +99,23 @@ export default function useExerciseSession(exercise, landmarks, active) {
     if (incompleteReps > 0) {
       feedbackItems.push({ type: "warn", text: exercise.feedbackTemplates.partial });
     }
-    feedbackItems.push({ type: "info", text: `Session duration: ${Math.floor(elapsed / 60)}m ${elapsed % 60}s.` });
+    feedbackItems.push({ type: "info", text: `Session duration: ${Math.floor(dur / 60)}m ${dur % 60}s.` });
 
-    const result = {
+    return sessionService.saveSession({
       exerciseId: exercise.id,
       exerciseName: exercise.name,
-      targetSets: exercise.targetSets ?? exercise.sets,
+      targetSets: exercise.sets,
       targetReps: exercise.reps,
       completedSets,
       completedReps,
       incompleteReps,
-      duration: elapsed,
+      duration: dur,
       score,
       status,
       feedbackItems,
       telemetry: telemetryRef.current,
-    };
+    });
+  }, [exercise]);
 
-    return sessionService.saveSession(result);
-  }, [exercise, elapsed]);
-
-  return {
-    reps, currentSet, elapsed, phase, currentAngle, liveFeedback, endSession,
-  };
+  return { reps, currentSet, elapsed, currentAngle: angleRef.current, liveFeedback, endSession };
 }
