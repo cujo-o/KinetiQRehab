@@ -5,8 +5,8 @@ export const MOCK_EXERCISES = [
 		category: "Knee",
 		sets: 3,
 		reps: 12,
-		targetAngleMin: 0,
-		targetAngleMax: 180,
+		targetAngleMin: 165, targetAngleMax: 180,
+		exerciseKey: "knee_extension", restAngleMax: 115,
 		dueToday: true,
 		description:
 			"Knee extension strengthens the quadriceps muscle group and restores full range of motion after knee surgery or injury. It is one of the most commonly prescribed exercises following ACL reconstruction and total knee replacement.",
@@ -38,9 +38,10 @@ export const MOCK_EXERCISES = [
 		category: "Hip",
 		sets: 3,
 		reps: 10,
-		targetAngleMin: 20,
+		targetAngleMin: 25,
 		targetAngleMax: 45,
 		dueToday: true,
+		exerciseKey: "hip_abduction", restAngleMax: 12,
 		description:
 			"Hip abduction exercises strengthen the gluteus medius and hip stabiliser muscles. They are commonly prescribed after hip surgery, for IT band syndrome, and to improve lower-limb alignment during walking and running.",
 		instructions: [
@@ -71,9 +72,10 @@ export const MOCK_EXERCISES = [
 		category: "Shoulder",
 		sets: 2,
 		reps: 15,
-		targetAngleMin: 0,
-		targetAngleMax: 160,
+		targetAngleMin: 140,
+		targetAngleMax: 175,
 		dueToday: false,
+		exerciseKey: "shoulder_elevation", restAngleMax: 30,
 		description:
 			"Shoulder flexion exercises restore overhead range of motion and strengthen the anterior deltoid and rotator cuff. They are frequently prescribed after rotator cuff repair, shoulder impingement treatment, and post-fracture rehabilitation.",
 		instructions: [
