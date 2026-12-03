@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-border: #e5e4e7;
+  --color-text: #6b6375;
+  --color-text-h: #08060d;
+  --color-code-bg: #f4f3ec;
+  --color-accent: #aa3bff;
+  --color-accent-bg: rgba(170, 59, 255, 0.08);
+  --color-accent-border: rgba(170, 59, 255, 0.35);
+  --color-ok: #16a34a;
+  --color-warn: #ca8a04;
+  --color-danger: #dc2626;
+
+  --font-sans: system-ui, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, Consolas, monospace;
+
+  --radius-card: 12px;
+  --radius-btn: 8px;
+}
+
+@layer base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  #root {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  h1, h2, h3 {
+    color: var(--color-text-h);
+    font-weight: 600;
+    margin: 0;
+  }
+
+  p { margin: 0; }
+
+  a { color: inherit; }
+}
+
+@media (prefers-color-scheme: dark) {
+  @theme {
+    --color-bg: #16171d;
+    --color-surface: #1e1f27;
+    --color-border: #2e303a;
+    --color-text: #9ca3af;
+    --color-text-h: #f3f4f6;
+    --color-code-bg: #1f2028;
+    --color-accent: #c084fc;
+    --color-accent-bg: rgba(192, 132, 252, 0.12);
+    --color-accent-border: rgba(192, 132, 252, 0.4);
+  }
+}
